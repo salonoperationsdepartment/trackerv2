@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BANGS CDC Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#0b0e1a;--bg2:#111627;--bg3:#19203a;--card:#1a2240;--border:#2a3560;--accent:#3b6ef8;--accent2:#5b8afc;--gold:#f5c542;--green:#22c55e;--red:#ef4444;--orange:#f97316;--text:#e8eaf6;--text2:#8b95bb;--text3:#5c6690;--radius:12px;--shadow:0 4px 32px rgba(0,0,0,0.5);}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+/* LOGIN */
+#loginPage{min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 60% 40%,#1a2a6c22 0%,transparent 60%),radial-gradient(ellipse at 20% 80%,#3b6ef814 0%,transparent 50%),var(--bg);}
+.login-box{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:48px 44px;width:100%;max-width:420px;box-shadow:var(--shadow);animation:fadeUp .5s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.login-logo{text-align:center;margin-bottom:28px;}
+.login-logo .badge{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--accent),#1a3ab8);padding:12px 22px;border-radius:50px;font-family:'Space Grotesk',sans-serif;}
+.login-logo .brand-name{font-size:20px;color:#fff;font-weight:800;}
+.login-logo .brand-sub-text{font-size:12px;color:#a8b4ff;font-weight:500;}
+.login-subtitle{color:var(--text2);font-size:13px;text-align:center;margin-top:8px;}
+.login-tabs{display:flex;gap:8px;margin-bottom:24px;background:var(--bg3);border-radius:10px;padding:4px;}
+.login-tab{flex:1;padding:10px;border:none;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;transition:all .2s;background:transparent;color:var(--text2);}
+.login-tab.active{background:var(--accent);color:#fff;}
+.field{margin-bottom:16px;}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;letter-spacing:.5px;text-transform:uppercase;}
+.field input,.field select{width:100%;background:var(--bg3);border:1.5px solid var(--border);border-radius:9px;padding:12px 14px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:border .2s;}
+.field input:focus,.field select:focus{border-color:var(--accent);}
+.field select option{background:var(--bg3);}
+.btn-primary{width:100%;background:linear-gradient(135deg,var(--accent),#1a3ab8);border:none;padding:13px;border-radius:10px;color:#fff;font-size:15px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:opacity .2s,transform .1s;margin-top:4px;}
+.btn-primary:hover{opacity:.9;transform:translateY(-1px);}
+.login-err{font-size:13px;text-align:center;margin-top:10px;min-height:18px;color:var(--red);}
+.dept-select-wrap{display:none;}
+.dept-select-wrap.show{display:block;}
+/* SHELL */
+#app{display:none;min-height:100vh;}
+/* SIDEBAR */
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:240px;background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;}
+.sidebar-logo{padding:20px 20px 16px;border-bottom:1px solid var(--border);}
+.sidebar-logo .brand{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:800;color:var(--text);}
+.sidebar-logo .brand .bangs{color:var(--gold);}
+.sidebar-logo .brand .cdc{color:var(--accent2);}
+.sidebar-logo .brand-sub{font-size:10px;color:var(--text3);margin-top:2px;}
+.sidebar-user{padding:14px 20px;border-bottom:1px solid var(--border);}
+.sidebar-user .u-role{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--accent2);font-weight:600;}
+.sidebar-user .u-name{font-size:14px;font-weight:600;margin-top:2px;}
+.sidebar-user .u-dept{font-size:11px;color:var(--text2);}
+nav{flex:1;overflow-y:auto;padding:12px 10px;}
+.nav-section{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:var(--text3);font-weight:700;padding:10px 10px 6px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;cursor:pointer;font-size:14px;font-weight:500;color:var(--text2);transition:all .18s;border:none;background:none;width:100%;text-align:left;margin-bottom:2px;}
+.nav-item:hover{background:var(--bg3);color:var(--text);}
+.nav-item.active{background:linear-gradient(90deg,#3b6ef820,#3b6ef808);color:var(--accent2);border-left:3px solid var(--accent);}
+.nav-item .nav-icon{font-size:16px;width:20px;text-align:center;}
+.nav-item .badge-count{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:50px;}
+.sidebar-footer{padding:16px 20px;border-top:1px solid var(--border);}
+.btn-logout{width:100%;padding:9px;background:var(--bg3);border:1px solid var(--border);border-radius:9px;color:var(--text2);font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;}
+.btn-logout:hover{background:#ef444420;color:var(--red);border-color:var(--red);}
+/* MAIN */
+.main{margin-left:240px;padding:28px 32px;}
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px;}
+.page-title{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;}
+.page-sub{color:var(--text2);font-size:13px;margin-top:4px;}
+.page-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+/* STAT CARDS */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-bottom:24px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;}
+.stat-card .sc-label{font-size:11px;color:var(--text2);font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
+.stat-card .sc-val{font-size:30px;font-weight:700;font-family:'Space Grotesk',sans-serif;margin:5px 0 4px;}
+.stat-card .sc-badge{display:inline-block;font-size:11px;padding:2px 9px;border-radius:50px;font-weight:600;}
+.sc-blue .sc-val{color:var(--accent2)}.sc-green .sc-val{color:var(--green)}.sc-red .sc-val{color:var(--red)}.sc-gold .sc-val{color:var(--gold)}
+/* TABLE */
+.table-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.table-toolbar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);flex-wrap:wrap;gap:10px;}
+.table-toolbar .tt-title{font-size:15px;font-weight:600;}
+.table-filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.filter-input{background:var(--bg3);border:1.5px solid var(--border);border-radius:8px;padding:7px 11px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;outline:none;}
+.filter-input:focus{border-color:var(--accent);}
+.btn-add{display:flex;align-items:center;gap:6px;background:var(--accent);color:#fff;border:none;padding:8px 15px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:opacity .2s;white-space:nowrap;}
+.btn-add:hover{opacity:.85;}
+.btn-green{background:#166534;color:#4ade80;}
+.btn-purple{background:#3b1f6e;color:#c4b5fd;}
+table{width:100%;border-collapse:collapse;}
+th{text-align:left;padding:10px 13px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--text3);border-bottom:1px solid var(--border);white-space:nowrap;}
+td{padding:11px 13px;font-size:13px;border-bottom:1px solid #1e2845;vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#1e274a;}
+.ctrl-no{font-family:'Space Grotesk',sans-serif;font-size:12px;color:var(--accent2);font-weight:600;}
+.badge{display:inline-block;font-size:11px;padding:3px 9px;border-radius:50px;font-weight:600;}
+.badge-high{background:#ef444420;color:var(--red)}
+.badge-open{background:#3b6ef820;color:var(--accent2)}.badge-ongoing{background:#f9731620;color:var(--orange)}.badge-resolved{background:#22c55e20;color:var(--green)}.badge-closed{background:#5c669020;color:var(--text2)}
+.action-btns{display:flex;gap:5px;flex-wrap:wrap;}
+.btn-sm{padding:5px 10px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:opacity .2s;white-space:nowrap;}
+.btn-edit{background:#3b6ef820;color:var(--accent2)}.btn-del{background:#ef444415;color:var(--red)}.btn-view{background:#22c55e15;color:var(--green)}.btn-update{background:#f5c54220;color:var(--gold)}
+.btn-sm:hover{opacity:.75;}
+.empty-row td{text-align:center;color:var(--text3);padding:32px;}
+/* MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(3px);}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:18px;width:100%;max-width:680px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow);animation:fadeUp .3s ease;}
+.modal-head{padding:22px 26px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.modal-head h3{font-family:'Space Grotesk',sans-serif;font-size:17px;font-weight:700;}
+.modal-close{background:var(--bg3);border:none;color:var(--text2);font-size:18px;width:34px;height:34px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.modal-body{padding:22px 26px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.form-grid .full{grid-column:1/-1;}
+.form-field{display:flex;flex-direction:column;gap:6px;}
+.form-field label{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;}
+.form-field input,.form-field select,.form-field textarea{background:var(--bg3);border:1.5px solid var(--border);border-radius:9px;padding:10px 12px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:border .2s;}
+.form-field input:focus,.form-field select:focus,.form-field textarea:focus{border-color:var(--accent);}
+.form-field select option{background:var(--bg3);}
+.form-field textarea{resize:vertical;min-height:80px;}
+.modal-foot{padding:16px 26px 22px;display:flex;gap:10px;justify-content:flex-end;}
+.btn-sec{padding:10px 20px;background:var(--bg3);border:1px solid var(--border);border-radius:9px;color:var(--text2);font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.btn-save{padding:10px 24px;background:var(--accent);border:none;border-radius:9px;color:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;}
+/* DETAIL */
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.detail-item .di-label{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--text3);margin-bottom:4px;}
+.detail-item .di-val{font-size:14px;color:var(--text);font-weight:500;word-break:break-word;}
+.detail-item.full{grid-column:1/-1;}
+.divider{border:none;border-top:1px solid var(--border);margin:14px 0;}
+/* PAGE */
+.page{display:none;}
+.page.active{display:block;}
+/* TOAST */
+#toast{position:fixed;bottom:24px;right:24px;background:var(--green);color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;font-weight:600;z-index:999;opacity:0;transform:translateY(16px);transition:all .3s;pointer-events:none;}
+#toast.show{opacity:1;transform:translateY(0);}
+#toast.err{background:var(--red);}
+/* ESC BANNERS */
+.esc-banner{background:linear-gradient(90deg,#ef444415,transparent);border:1px solid #ef444440;border-radius:10px;padding:11px 15px;display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:13px;}
+/* CHARTS */
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px;}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;}
+.chart-card h4{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:14px;text-transform:uppercase;letter-spacing:.5px;}
+.bar-chart{display:flex;flex-direction:column;gap:8px;}
+.bar-row{display:flex;align-items:center;gap:10px;}
+.bar-label{font-size:12px;color:var(--text2);width:130px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bar-track{flex:1;height:9px;background:var(--bg3);border-radius:50px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:50px;background:var(--accent);transition:width .6s ease;}
+.bar-count{font-size:12px;font-weight:600;color:var(--text2);width:26px;text-align:right;}
+/* SETTINGS */
+.settings-section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;margin-bottom:18px;}
+.settings-section h3{font-size:14px;font-weight:700;margin-bottom:14px;border-bottom:1px solid var(--border);padding-bottom:10px;}
+.user-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #1e2845;}
+.user-row:last-child{border-bottom:none;}
+.user-avatar{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),#1a3ab8);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0;}
+.user-info{flex:1;}
+.user-info .ui-name{font-size:14px;font-weight:600;}
+.user-info .ui-role{font-size:12px;color:var(--text2);}
+.badge-admin{background:#3b6ef825;color:var(--accent2)}.badge-user{background:#22c55e15;color:var(--green)}
+/* COMMENTS / DISCUSSION THREAD */
+.comment-section{margin-top:6px;}
+.comment-section-title{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--text3);font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.comment-thread{display:flex;flex-direction:column;gap:10px;max-height:260px;overflow-y:auto;padding-right:4px;margin-bottom:12px;}
+.comment-empty{font-size:12px;color:var(--text3);padding:10px 0;text-align:center;}
+.comment-bubble{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:9px 12px;max-width:88%;}
+.comment-bubble.from-admin{align-self:flex-start;border-left:3px solid var(--accent);}
+.comment-bubble.from-user{align-self:flex-end;border-left:3px solid var(--gold);background:#1f2645;}
+.comment-meta{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text2);margin-bottom:3px;font-weight:600;}
+.comment-meta .cm-time{color:var(--text3);font-weight:500;margin-left:auto;}
+.comment-text{font-size:13px;color:var(--text);line-height:1.5;white-space:pre-wrap;word-break:break-word;}
+.comment-input-row{display:flex;gap:8px;align-items:flex-end;}
+.comment-input-row textarea{flex:1;background:var(--bg3);border:1.5px solid var(--border);border-radius:9px;padding:9px 12px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;outline:none;resize:vertical;min-height:40px;max-height:100px;}
+.comment-input-row textarea:focus{border-color:var(--accent);}
+.btn-comment-send{background:var(--accent);color:#fff;border:none;border-radius:9px;padding:9px 16px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap;}
+.btn-comment-send:hover{opacity:.85;}
+.comment-count-pill{display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--text2);background:#8b95bb15;padding:2px 8px;border-radius:50px;font-weight:600;}
+/* EXPORT */
+.export-section{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px;}
+.export-section h4{font-size:13px;font-weight:700;margin-bottom:12px;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;}
+.period-toggle{display:flex;gap:6px;margin-bottom:12px;}
+.period-btn{padding:6px 14px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--text2);font-family:'DM Sans',sans-serif;transition:all .2s;}
+.period-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+.import-zone{border:2px dashed var(--border);border-radius:10px;padding:24px;text-align:center;cursor:pointer;transition:border .2s;}
+.import-zone:hover{border-color:var(--accent);}
+.import-zone input{display:none;}
+.import-zone p{color:var(--text2);font-size:13px;margin-top:6px;}
+@media(max-width:900px){.sidebar{transform:translateX(-240px)}.main{margin-left:0;padding:16px}.form-grid,.chart-row,.detail-grid{grid-template-columns:1fr}}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--bg2)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+</style>
+</head>
+<body>
+
+<div id="loginPage">
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="badge">
+        <span style="font-size:24px;">💇</span>
+        <div><div class="brand-name">BANGS CDC Tracker</div><div class="brand-sub-text">Cross-Department Concern System</div></div>
+      </div>
+    </div>
+    <div class="login-tabs">
+      <button class="login-tab active" onclick="switchRole('admin')">🛡 Admin (SOD)</button>
+      <button class="login-tab" onclick="switchRole('user')">👤 Department User</button>
+    </div>
+    <div class="field"><label>Username</label><input type="text" id="loginUser" placeholder="Enter username" autocomplete="username"></div>
+    <div class="field"><label>Password</label><input type="password" id="loginPass" placeholder="Enter password" autocomplete="current-password"></div>
+    <div class="field dept-select-wrap" id="deptSelectWrap">
+      <label>Your Department</label>
+      <select id="loginDept">
+        <option value="">-- Select Department --</option>
+        <option>Marketing Department</option><option>HR Management Department</option>
+        <option>Admin Management Department</option><option>Supply Chain Management Department</option>
+        <option>Customer Service Department</option><option>Salon Operations Department</option>
+        <option>Accounting Department</option><option>Technical Education Department</option>
+        <option>Treasury Department</option><option>Compliance Department</option>
+        <option>IT Department</option><option>Operations Department</option>
+      </select>
+    </div>
+    <button class="btn-primary" id="loginPrimaryBtn" onclick="doLogin()" disabled>Loading data…</button>
+    <div class="login-err" id="loginErr"></div>
+  </div>
+</div>
+
+<div id="app">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="brand"><span class="bangs">BANGS</span> <span class="cdc">CDC</span> Tracker</div>
+      <div class="brand-sub">Cross-Department Concern System</div>
+    </div>
+    <div class="sidebar-user">
+      <div class="u-role" id="sideRole"></div>
+      <div class="u-name" id="sideName"></div>
+      <div class="u-dept" id="sideDept"></div>
+    </div>
+    <nav id="sideNav"></nav>
+    <div class="sidebar-footer"><button class="btn-logout" onclick="doLogout()">⏻ Sign Out</button></div>
+  </aside>
+  <main class="main">
+
+    <div class="page" id="pageDashboard">
+      <div class="page-header">
+        <div><div class="page-title">📊 Dashboard Overview</div><div class="page-sub">Real-time monitoring of all department concerns</div></div>
+        <div id="dashDate" style="font-size:13px;color:var(--text2);"></div>
+      </div>
+      <div class="stat-grid" id="statGrid"></div>
+      <div id="escAlerts" style="margin-bottom:18px;"></div>
+      <div class="chart-row">
+        <div class="chart-card"><h4>📂 Concerns by Department</h4><div class="bar-chart" id="deptBar"></div></div>
+        <div class="chart-card"><h4>🚦 Status Breakdown</h4><div id="statusDonut"></div></div>
+      </div>
+      <div class="chart-row">
+        <div class="chart-card" style="grid-column:1/-1;"><h4>🏢 Top Branches</h4><div class="bar-chart" id="branchBar"></div></div>
+      </div>
+    </div>
+
+    <div class="page" id="pageConcerns">
+      <div class="page-header">
+        <div><div class="page-title">📝 Concern Log</div><div class="page-sub" id="concernPageSub"></div></div>
+        <div class="page-actions">
+          <button class="btn-add btn-purple" onclick="openIEModal()">📥📤 Import / Export</button>
+          <button class="btn-add" onclick="openAddModal()">＋ Log New Concern</button>
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="table-toolbar">
+          <div class="tt-title">All Concerns</div>
+          <div class="table-filters">
+            <input class="filter-input" id="filterSearch" placeholder="🔍 Search..." oninput="renderTable()" style="width:150px">
+            <select class="filter-input" id="filterStatus" onchange="renderTable()"><option value="">All Status</option><option>Open</option><option>Ongoing</option><option>Resolved</option><option>Closed</option></select>
+            <select class="filter-input" id="filterDeptF" onchange="renderTable()"><option value="">All Departments</option></select>
+            <select class="filter-input" id="filterBranchF" onchange="renderTable()"><option value="">All Branches</option></select>
+          </div>
+        </div>
+        <div style="overflow-x:auto;"><table>
+          <thead><tr><th>Control No.</th><th>Date</th><th>Branch</th><th>Category</th><th>Summary</th><th>Department</th><th>Status</th><th>Date Accomplished</th><th>SOD</th><th>Actions</th></tr></thead>
+          <tbody id="concernsTbody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <div class="page" id="pageEscalations">
+      <div class="page-header"><div><div class="page-title">🔥 Escalation Monitor</div><div class="page-sub">Concerns requiring immediate attention</div></div></div>
+      <div class="table-card">
+        <div class="table-toolbar"><div class="tt-title">Escalated &amp; Breached Concerns</div></div>
+        <div style="overflow-x:auto;"><table>
+          <thead><tr><th>Control No.</th><th>Date</th><th>Branch</th><th>Summary</th><th>Department</th><th>Status</th><th>Trigger</th><th>Actions</th></tr></thead>
+          <tbody id="escTbody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <div class="page" id="pageMyConcerns">
+      <div class="page-header">
+        <div><div class="page-title">📁 My Department's Concerns</div><div class="page-sub" id="myDeptSub"></div></div>
+        <div class="page-actions">
+          <button class="btn-add btn-purple" onclick="openIEModal()">📥📤 Import / Export</button>
+          <button class="btn-add" onclick="openAddModal()">＋ Submit Concern</button>
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="table-toolbar">
+          <div class="tt-title">Department Concern History</div>
+          <div class="table-filters">
+            <input class="filter-input" id="mySearch" placeholder="🔍 Search..." oninput="renderMyTable()" style="width:150px">
+            <select class="filter-input" id="myStatusF" onchange="renderMyTable()"><option value="">All Status</option><option>Open</option><option>Ongoing</option><option>Resolved</option><option>Closed</option></select>
+            <select class="filter-input" id="myBranchF" onchange="renderMyTable()"><option value="">All Branches</option></select>
+          </div>
+        </div>
+        <div style="overflow-x:auto;"><table>
+          <thead><tr><th>Control No.</th><th>Date</th><th>Branch</th><th>Summary</th><th>Status</th><th>Date Accomplished</th><th>Actions</th></tr></thead>
+          <tbody id="myTbody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <div class="page" id="pageSettings">
+      <div class="page-header"><div><div class="page-title">⚙️ System Settings</div><div class="page-sub">Manage user accounts</div></div></div>
+      <div class="settings-section"><h3>🔐 Admin Accounts (SOD Team)</h3><div id="adminUserList"></div><button class="btn-add" style="margin-top:12px;" onclick="openNewAdminModal()">＋ Add Admin</button></div>
+      <div class="settings-section"><h3>👥 Department User Accounts</h3><div id="deptUserList"></div><button class="btn-add" style="margin-top:12px;" onclick="openNewUserModal()">＋ Add Department User</button></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- CONCERN MODAL -->
+<div class="modal-overlay" id="concernModal">
+  <div class="modal">
+    <div class="modal-head"><h3 id="modalTitle">Log New Concern</h3><button class="modal-close" onclick="closeModal('concernModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-field"><label>Branch / Location</label><select id="fBranch"></select></div>
+        <div class="form-field"><label>Category</label><select id="fCategory"><option>HR</option><option>Operations</option><option>Compliance</option><option>Finance</option><option>IT</option><option>Other</option></select></div>
+        <div class="form-field" id="fDeptOwnerWrap"><label>Department Owner</label><select id="fDeptOwner"></select></div>
+        <div class="form-field" id="fSODWrap"><label>SOD Personnel</label><select id="fSOD"><option>Ma'am Joy</option><option>Ms. Joan</option><option>Ms. Kurt</option><option>Ma'am Joyce</option><option>Sir Josh</option><option>Ms. Alliah</option></select></div>
+        <div class="form-field" id="fStatusWrap"><label>Status</label><select id="fStatus"><option>Open</option><option>Ongoing</option><option>Resolved</option><option>Closed</option></select></div>
+        <div class="form-field full"><label>Concern Summary</label><textarea id="fSummary" rows="3" placeholder="Describe the concern..."></textarea></div>
+        <div class="form-field" id="fRepWrap"><label>Department Rep</label><input type="text" id="fRep" placeholder="Representative name"></div>
+        <div class="form-field"><label>Date Received</label><input type="date" id="fDate"></div>
+        <div class="form-field"><label>Date Accomplished</label><input type="date" id="fDateAccomplished" onchange="onDateAccomplishedChange()"></div>
+        <div class="form-field" id="fAttendedByWrap"><label>Attended By</label><input type="text" id="fAttendedBy" placeholder="Name of person who attended the concern"></div>
+        <div class="form-field full" id="fRemarksWrap"><label>Action Taken / Remarks</label><textarea id="fRemarks" rows="2" placeholder="Actions taken or notes..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn-sec" onclick="closeModal('concernModal')">Cancel</button><button class="btn-save" onclick="saveConcern()">💾 Save</button></div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="detailModal">
+  <div class="modal" style="max-width:620px;">
+    <div class="modal-head"><h3 id="detailTitle">Concern Details</h3><button class="modal-close" onclick="closeModal('detailModal')">✕</button></div>
+    <div class="modal-body" id="detailBody"></div>
+    <div class="modal-foot"><button class="btn-sec" onclick="closeModal('detailModal')">Close</button></div>
+  </div>
+</div>
+
+<!-- DEPT UPDATE MODAL -->
+<div class="modal-overlay" id="deptUpdateModal">
+  <div class="modal" style="max-width:520px;">
+    <div class="modal-head"><h3>📋 Update Concern Status</h3><button class="modal-close" onclick="closeModal('deptUpdateModal')">✕</button></div>
+    <div class="modal-body" id="deptUpdateBody"></div>
+  </div>
+</div>
+
+<!-- ADD USER MODAL -->
+<div class="modal-overlay" id="userModal">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-head"><h3 id="userModalTitle">Add Account</h3><button class="modal-close" onclick="closeModal('userModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid" style="grid-template-columns:1fr;">
+        <div class="form-field"><label>Name</label><input type="text" id="nuName" placeholder="Full name"></div>
+        <div class="form-field"><label>Username</label><input type="text" id="nuUser" placeholder="Username"></div>
+        <div class="form-field"><label>Password</label><input type="password" id="nuPass" placeholder="Password"></div>
+        <div class="form-field" id="nuDeptWrap"><label>Department</label><select id="nuDept"></select></div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn-sec" onclick="closeModal('userModal')">Cancel</button><button class="btn-save" onclick="saveNewUser()">💾 Add Account</button></div>
+  </div>
+</div>
+
+<!-- IMPORT/EXPORT MODAL -->
+<div class="modal-overlay" id="ieModal">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-head"><h3>📥📤 Import &amp; Export Reports</h3><button class="modal-close" onclick="closeModal('ieModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="export-section">
+        <h4>📤 Export to CSV (opens in Excel)</h4>
+        <div class="period-toggle">
+          <button class="period-btn active" id="pbAll" onclick="setPeriod('all',this)">All Time</button>
+          <button class="period-btn" id="pbMonth" onclick="setPeriod('month',this)">By Month</button>
+          <button class="period-btn" id="pbCustom" onclick="setPeriod('custom',this)">Custom Range</button>
+        </div>
+        <div id="periodAll"><p style="font-size:13px;color:var(--text2);">Exports all concern records.</p></div>
+        <div id="periodMonth" style="display:none;">
+          <div style="display:flex;gap:10px;">
+            <div class="form-field" style="flex:1;"><label>Year</label><select id="expYear" class="filter-input" style="width:100%;"><option>2024</option><option>2025</option><option selected>2026</option><option>2027</option></select></div>
+            <div class="form-field" style="flex:1;"><label>Month</label><select id="expMonth" class="filter-input" style="width:100%;"><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04" selected>April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option></select></div>
+          </div>
+        </div>
+        <div id="periodCustom" style="display:none;">
+          <div style="display:flex;gap:10px;">
+            <div class="form-field" style="flex:1;"><label>Start Date</label><input type="date" id="expStart" class="filter-input" style="width:100%;"></div>
+            <div class="form-field" style="flex:1;"><label>End Date</label><input type="date" id="expEnd" class="filter-input" style="width:100%;"></div>
+          </div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <select id="expDeptF" class="filter-input"><option value="">All Departments</option></select>
+          <select id="expBranchF" class="filter-input"><option value="">All Branches</option></select>
+          <button class="btn-add btn-green" onclick="doExport()" style="margin-left:auto;">⬇️ Download CSV</button>
+        </div>
+        <div id="expPreview" style="margin-top:8px;font-size:12px;color:var(--text2);"></div>
+      </div>
+      <div class="export-section">
+        <h4>📥 Import from CSV</h4>
+        <p style="font-size:12px;color:var(--text2);margin-bottom:10px;">CSV columns: <strong>date, branch, category, summary, dept, rep, sod, status, dateaccomplished, attendedby, remarks</strong></p>
+        <div class="import-zone" onclick="document.getElementById('importFile').click()">
+          <input type="file" id="importFile" accept=".csv" onchange="handleImport(event)">
+          <div style="font-size:28px;">📂</div>
+          <p>Click to select a CSV file</p>
+          <p style="font-size:11px;margin-top:4px;color:var(--text3);">Supports .csv exported from Excel</p>
+        </div>
+        <div id="importResult" style="margin-top:10px;"></div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn-sec" onclick="closeModal('ieModal')">Close</button></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+var BRANCHES=['Alabang','Ayala Bay','Ayala Cebu','Market Market','New Port Pasay','Nuvali Mall','Robinsons Manila','Sm Clark','Sm Mall Of Asia','Sm Marikina','Sm Megamall','Sm San Lazaro','Sm Seaside Cebu','Sm Sta.rosa Annex','Trinoma','Amoranto','Avida Towers','Ayala Feliz','Cubao - Fiesta Carnival','Cubao Cyberpark','Eastwood','Fishermall','Glorietta 3','Greenhills','Lucky Chinatown','Magallanes','Makati Ayala','Robinsons Imus','Robinsons Las Pinas','Sm Bacoor','Sm Batangas','Sm Cebu','Sm Cherry','Sm Fairview','Sm Lipa','Sm Masinag','Sm Muntinlupa','Sm North Annex Lgf','Sm North Towers','Sm Rosario','Sm San Pedro','Sm Southmall','Sm Sta Rosa','Sm Sucat','Sun Mall','The District Mall','Southwoods','Robinsons Galleria','Cash And Carry','BRANCHES'];
+var DEPARTMENTS=['Marketing Department','HR Management Department','Admin Management Department','Supply Chain Management Department','Customer Service Department','Salon Operations Department','Accounting Department','Technical Education Department','Treasury Department','Compliance Department','IT Department','Operations Department'];
+
+// Accounts now live in Supabase Auth + a `profiles` table — never in this file,
+// and no password is ever stored or checked client-side anymore.
+
+// ===== SUPABASE CONFIG =====
+// Replace these two lines with your own project's values (Project Settings > API).
+// This is your project's PUBLIC anon key — safe to expose in client code ONLY because
+// Row Level Security is enabled on every table (see the SQL migration doc).
+var SUPABASE_URL='https://kcaywxtrlrrothspoman.supabase.co';
+var SUPABASE_ANON_KEY='sb_publishable_S23Mi6LfT8uJyslzV8Q4CQ_c5tszb6c';
+var supabaseClient=null;
+var ACCOUNTS={admins:[],users:[]}; // populated from `profiles` table, admin-only, when Settings page opens
+
+var DEFAULT_CONCERNS=[
+  {id:'CDC-2026-0016',date:'2026-04-01',branch:'Eastwood',category:'HR',summary:"Ms. Mitch (Salary Increase) / Interns - Ms.Ramento & Ms.Hermano study noti included in payroll",dept:'HR Management Department',rep:'Maam carla',sod:"Ma'am Joy",status:'Resolved',dateAccomplished:'',attendedBy:'',remarks:''},
+  {id:'CDC-2026-0017',date:'2026-04-06',branch:'Market Market',category:'HR',summary:"Request leave form & OT form. Delivery date: April 11, 2026",dept:'HR Management Department',rep:'Ms. Margie',sod:'Ms. Joan',status:'Resolved',dateAccomplished:'',attendedBy:'',remarks:''},
+  {id:'CDC-2026-0019',date:'2026-04-06',branch:'Market Market',category:'Other',summary:"Fire Extinguisher Signage 2 pcs",dept:'Marketing Department',rep:'Ms. Sam',sod:"Ma'am Joy",status:'Resolved',dateAccomplished:'',attendedBy:'',remarks:''},
+  {id:'CDC-2026-0020',date:'2026-04-06',branch:'Sm Muntinlupa',category:'Operations',summary:"Request of SCF",dept:'Customer Service Department',rep:'Ms. Basha',sod:"Ma'am Joy",status:'Resolved',dateAccomplished:'',attendedBy:'',remarks:''},
+  {id:'CDC-2026-0022',date:'2026-04-06',branch:'Ayala Feliz',category:'Operations',summary:"Billing of towel",dept:'Supply Chain Management Department',rep:'Ms. Jessa',sod:'Ms. Kurt',status:'Resolved',dateAccomplished:'',attendedBy:'',remarks:''},
+  {id:'CDC-2026-0023',date:'2026-04-06',branch:'Cash And Carry',category:'Compliance',summary:"Memo: Follow up Govt. Permits 2026/Cert and Insurance",dept:'Admin Management Department',rep:'Ms. Cathy / Ms. Leah',sod:"Ma'am Joy",status:'Resolved',dateAccomplished:'',attendedBy:'',remarks:''},
+  {id:'CDC-2026-0029',date:'2026-04-10',branch:'Sm North Towers',category:'HR',summary:"Abygail Pallanes - 2 years employed, 2x only ang hulog sa Pag-IBIG contribution. Hindi makapag-loan.",dept:'HR Management Department',rep:'Ms. Carla',sod:'Ms. Joan',status:'Resolved',dateAccomplished:'',attendedBy:'',remarks:''},
+  {id:'CDC-2026-0040',date:'2026-04-10',branch:'BRANCHES',category:'HR',summary:"RM - Aileen Soriano - overdue / No deduction in SSS calamity loan",dept:'HR Management Department',rep:'Ms. Carla',sod:'Ms. Joan',status:'Resolved',dateAccomplished:'',attendedBy:'',remarks:''},
+  {id:'CDC-2026-0042',date:'2026-04-10',branch:'BRANCHES',category:'Other',summary:"Employee's Privilege Card for All Branches",dept:'Marketing Department',rep:'MS. Sam',sod:'Ms. Joan',status:'Resolved',dateAccomplished:'',attendedBy:'',remarks:''},
+  {id:'CDC-2026-0048',date:'2026-04-10',branch:'Marketing Department',category:'Other',summary:"Visual replacement - pending",dept:'Marketing Department',rep:'—',sod:'Ms. Joan',status:'Open',dateAccomplished:'',attendedBy:'',remarks:''},
+  {id:'CDC-2026-0049',date:'2026-04-10',branch:'Marketing Department',category:'Other',summary:"Visual replacement - pending",dept:'Marketing Department',rep:'—',sod:'Ms. Joan',status:'Open',dateAccomplished:'',attendedBy:'',remarks:''},
+  {id:'CDC-2026-0050',date:'2026-04-10',branch:'Marketing Department',category:'Other',summary:"Visual replacement - pending",dept:'Marketing Department',rep:'—',sod:'Ms. Joan',status:'Open',dateAccomplished:'',attendedBy:'',remarks:''},
+  {id:'CDC-2026-0051',date:'2026-04-10',branch:'Marketing Department',category:'Other',summary:"Directional signage - pending",dept:'Marketing Department',rep:'—',sod:'Ms. Joan',status:'Open',dateAccomplished:'',attendedBy:'',remarks:''},
+  {id:'CDC-2026-0094',date:'2026-04-30',branch:'Sm Southmall',category:'Operations',summary:"The sofa has a stain that cannot be removed despite repeated scrubbing, affecting appearance and cleanliness.",dept:'Supply Chain Management Department',rep:'—',sod:'Sir Josh',status:'Open',dateAccomplished:'',attendedBy:'',remarks:''},
+  {id:'CDC-2026-0095',date:'2026-04-30',branch:'Marketing Department',category:'Other',summary:"EPC of Ms. Ynah",dept:'Marketing Department',rep:'—',sod:"Ma'am Joy",status:'Open',dateAccomplished:'',attendedBy:'',remarks:''},
+  {id:'CDC-2026-0098',date:'2026-05-04',branch:'—',category:'Operations',summary:"Requesting to have air cooler due to monthly power shutdown in mall",dept:'Admin Management Department',rep:'—',sod:"Ma'am Joyce",status:'Open',dateAccomplished:'',attendedBy:'',remarks:''},
+  {id:'CDC-2026-0104',date:'2026-05-11',branch:'Admin Management Department',category:'IT',summary:"The internet connection has been consistently slow/weak for the past three days.",dept:'Admin Management Department',rep:'—',sod:'Sir Josh',status:'Open',dateAccomplished:'',attendedBy:'',remarks:''},
+  {id:'CDC-2026-0108',date:'2026-05-22',branch:'Supply Chain Management Department',category:'Operations',summary:"Request of Spin Dryer and Hanging clothes rack in CR",dept:'Supply Chain Management Department',rep:'—',sod:"Ma'am Joyce",status:'Ongoing',dateAccomplished:'',attendedBy:'',remarks:''},
+  {id:'CDC-2026-0109',date:'2026-05-22',branch:'Supply Chain Management Department',category:'Operations',summary:"Sofa upholster (possible replacement)",dept:'Supply Chain Management Department',rep:'—',sod:"Ma'am Joyce",status:'Ongoing',dateAccomplished:'',attendedBy:'',remarks:''}
+];
+
+var CONCERNS=[];
+var currentUser=null,editingId=null,newUserMode='admin',exportPeriod='all',viewingId=null,realtimeSub=null;
+
+// Loads accounts + concerns from Supabase. Runs once, right when the page opens,
+// so the login screen has data to check credentials against.
+// If Supabase can't be reached (network blocked, bad config, RLS, etc.),
+// falls back to the built-in default accounts + sample concerns so the app
+// still works locally — just without cross-device syncing.
+function extractErrMsg(e){
+  if(!e)return 'Unknown error.';
+  if(typeof e==='string')return e;
+  if(e.message)return e.message;
+  if(e.error_description)return e.error_description;
+  if(e.details)return e.details;
+  try{var s=JSON.stringify(e);if(s&&s!=='{}')return s;}catch(err){}
+  return 'Could not connect to the database.';
+}
+async function initSupabaseAndLoad(){
+  var btn=document.getElementById('loginPrimaryBtn');
+  var errEl=document.getElementById('loginErr');
+  try{
+    if(SUPABASE_URL.indexOf('YOUR_SUPABASE_URL')>=0){
+      throw new Error('Supabase is not configured yet. Edit SUPABASE_URL and SUPABASE_ANON_KEY near the top of the script.');
+    }
+    supabaseClient=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+    var conRes=await supabaseClient.from('concerns').select('*').order('date',{ascending:false});
+    if(conRes.error)throw conRes.error;
+    CONCERNS=conRes.data.map(function(c){if(!c.comments)c.comments=[];return c;});
+    if(btn){btn.disabled=false;btn.textContent='Sign In';}
+
+    // If the browser already has a signed-in Supabase Auth session (e.g. page refresh),
+    // skip the login screen and go straight back in.
+    var sessRes=await supabaseClient.auth.getSession();
+    var session=sessRes&&sessRes.data?sessRes.data.session:null;
+    if(session){
+      var ok=await loadCurrentUserProfile(session.user.id);
+      if(ok){
+        document.getElementById('loginPage').style.display='none';
+        document.getElementById('app').style.display='block';
+        initApp();
+        return;
+      }
+    }
+  }catch(e){
+    console.error(e);
+    supabaseClient=null;
+    CONCERNS=JSON.parse(JSON.stringify(DEFAULT_CONCERNS));
+    if(btn){btn.disabled=false;btn.textContent='Sign In';}
+    if(errEl){errEl.style.color='var(--orange)';errEl.innerHTML='Offline mode — using local sample data ('+extractErrMsg(e)+'). Sign-in requires a working database connection.';}
+  }
+}
+initSupabaseAndLoad();
+
+// Fetches the profiles row for a signed-in auth user and sets currentUser.
+// Returns true on success, false if no matching profile exists.
+async function loadCurrentUserProfile(userId){
+  try{
+    var res=await supabaseClient.from('profiles').select('*').eq('id',userId).single();
+    if(res.error||!res.data)return false;
+    var p=res.data;
+    currentUser={id:p.id,name:p.name,username:p.username,role:p.role,dept:p.dept||null};
+    return true;
+  }catch(e){console.error(e);return false;}
+}
+
+// Pushes the current in-memory CONCERNS + ACCOUNTS to Supabase.
+// Called after every add/edit so every device stays in sync.
+async function saveData(){
+  if(!supabaseClient)return;
+  try{
+    if(CONCERNS.length){
+      var rows=CONCERNS.map(function(c){return{id:c.id,date:c.date,branch:c.branch,category:c.category,summary:c.summary,dept:c.dept,rep:c.rep,sod:c.sod,status:c.status,dateAccomplished:c.dateAccomplished||'',attendedBy:c.attendedBy||'',remarks:c.remarks,comments:c.comments||[]};});
+      var r1=await supabaseClient.from('concerns').upsert(rows);
+      if(r1.error)throw r1.error;
+    }
+    // Accounts are no longer synced here — they live in Supabase Auth + `profiles`,
+    // managed directly by saveNewUser()/removeAccount() below.
+  }catch(e){console.error(e);showToast('Sync error: '+extractErrMsg(e),true);}
+}
+
+// Keeps everyone's screen live: whenever anyone changes a concern (status,
+// remarks, a new comment, etc.) every open browser refetches and re-renders.
+function subscribeRealtime(){
+  if(!supabaseClient||realtimeSub)return;
+  realtimeSub=supabaseClient.channel('concerns-changes')
+    .on('postgres_changes',{event:'*',schema:'public',table:'concerns'},function(){refreshFromServer();})
+    .subscribe();
+}
+async function refreshFromServer(){
+  if(!supabaseClient)return;
+  try{
+    var conRes=await supabaseClient.from('concerns').select('*').order('date',{ascending:false});
+    if(conRes.error)return;
+    CONCERNS=conRes.data.map(function(c){if(!c.comments)c.comments=[];return c;});
+    var active=document.querySelector('.page.active');
+    if(active){
+      var pg=active.id.replace('page','');
+      if(pg==='Dashboard')renderDashboard();
+      if(pg==='Concerns')renderTable();
+      if(pg==='Escalations')renderEscalations();
+      if(pg==='MyConcerns')renderMyTable();
+    }
+    if(viewingId&&document.getElementById('detailModal').classList.contains('open'))viewConcern(viewingId);
+  }catch(e){console.error(e);}
+}
+
+// LOGIN
+var loginRole='admin';
+function switchRole(r){
+  loginRole=r;
+  var tabs=document.querySelectorAll('.login-tab');
+  tabs[0].classList.toggle('active',r==='admin');
+  tabs[1].classList.toggle('active',r==='user');
+  document.getElementById('deptSelectWrap').classList.toggle('show',r==='user');
+}
+// Usernames are kept as the login UX, but Supabase Auth needs an email —
+// so "joy" is stored/signed-in as "joy@bangs.local" behind the scenes.
+function usernameToEmail(u){return u.indexOf('@')>=0?u:u.toLowerCase()+'@bangs.local';}
+
+async function doLogin(){
+  var u=document.getElementById('loginUser').value.trim();
+  var p=document.getElementById('loginPass').value.trim();
+  var err=document.getElementById('loginErr');
+  var btn=document.getElementById('loginPrimaryBtn');
+  if(!u||!p){err.textContent='Please enter username and password.';return;}
+  if(!supabaseClient){err.textContent='Not connected to the database — cannot sign in.';return;}
+  err.style.color='var(--red)';err.textContent='';
+  btn.disabled=true;btn.textContent='Signing in…';
+  try{
+    var signRes=await supabaseClient.auth.signInWithPassword({email:usernameToEmail(u),password:p});
+    if(signRes.error)throw signRes.error;
+    var ok=await loadCurrentUserProfile(signRes.data.user.id);
+    if(!ok){await supabaseClient.auth.signOut();throw new Error('No profile is set up for this account yet. Ask an admin to check Settings.');}
+    if(currentUser.role!==loginRole){await supabaseClient.auth.signOut();currentUser=null;throw new Error('That account is a different role — switch tabs and try again.');}
+    document.getElementById('loginPage').style.display='none';
+    document.getElementById('app').style.display='block';
+    initApp();
+  }catch(e){
+    err.textContent='Invalid username or password.';
+  }finally{
+    btn.disabled=false;btn.textContent='Sign In';
+  }
+}
+async function doLogout(){
+  if(supabaseClient){try{await supabaseClient.auth.signOut();}catch(e){console.error(e);}}
+  currentUser=null;
+  document.getElementById('loginPage').style.display='flex';
+  document.getElementById('app').style.display='none';
+  document.getElementById('loginUser').value='';
+  document.getElementById('loginPass').value='';
+  document.getElementById('loginErr').textContent='';
+  document.getElementById('loginErr').style.color='var(--red)';
+}
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&document.getElementById('loginPage').style.display!=='none')doLogin();});
+
+// INIT
+function initApp(){
+  document.getElementById('sideRole').textContent=currentUser.role==='admin'?'🛡 SOD Admin':'👤 Department User';
+  document.getElementById('sideName').textContent=currentUser.name;
+  document.getElementById('sideDept').textContent=currentUser.role==='admin'?'System on Desk':currentUser.dept;
+  document.getElementById('dashDate').textContent=new Date().toLocaleDateString('en-PH',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  buildNav();populateSelects();
+  showPage(currentUser.role==='admin'?'Dashboard':'MyConcerns');
+  subscribeRealtime();
+}
+function getEscCount(){return CONCERNS.filter(function(c){return c.status!=='Resolved'&&c.status!=='Closed';}).length;}
+function buildNav(){
+  var nav=document.getElementById('sideNav');
+  var isAdmin=currentUser.role==='admin';
+  var links=isAdmin?[
+    {page:'Dashboard',icon:'📊',label:'Dashboard'},
+    {page:'Concerns',icon:'📝',label:'Concern Log'},
+    {page:'Escalations',icon:'🔥',label:'Escalations',badge:true},
+    {page:'Settings',icon:'⚙️',label:'Settings'}
+  ]:[
+    {page:'MyConcerns',icon:'📁',label:'My Concerns'},
+    {page:'Dashboard',icon:'📊',label:'Overview'}
+  ];
+  nav.innerHTML='<div class="nav-section">Navigation</div>'+links.map(function(l){
+    return '<button class="nav-item" id="nav'+l.page+'" onclick="showPage(\''+l.page+'\')">'+'<span class="nav-icon">'+l.icon+'</span>'+l.label+(l.badge?'<span class="badge-count" id="escBadge">'+getEscCount()+'</span>':'')+'</button>';
+  }).join('');
+}
+function populateSelects(){
+  var fb=document.getElementById('fBranch');if(fb)fb.innerHTML=BRANCHES.map(function(b){return '<option>'+b+'</option>';}).join('');
+  var fd=document.getElementById('fDeptOwner');if(fd)fd.innerHTML=DEPARTMENTS.map(function(d){return '<option>'+d+'</option>';}).join('');
+  var ff=document.getElementById('filterDeptF');if(ff)ff.innerHTML='<option value="">All Departments</option>'+DEPARTMENTS.map(function(d){return '<option>'+d+'</option>';}).join('');
+  var fbf=document.getElementById('filterBranchF');if(fbf)fbf.innerHTML='<option value="">All Branches</option>'+BRANCHES.map(function(b){return '<option>'+b+'</option>';}).join('');
+  var mbf=document.getElementById('myBranchF');if(mbf)mbf.innerHTML='<option value="">All Branches</option>'+BRANCHES.map(function(b){return '<option>'+b+'</option>';}).join('');
+  var nd=document.getElementById('nuDept');if(nd)nd.innerHTML=DEPARTMENTS.map(function(d){return '<option>'+d+'</option>';}).join('');
+  var ed=document.getElementById('expDeptF');if(ed)ed.innerHTML='<option value="">All Departments</option>'+DEPARTMENTS.map(function(d){return '<option>'+d+'</option>';}).join('');
+  var ebf=document.getElementById('expBranchF');if(ebf)ebf.innerHTML='<option value="">All Branches</option>'+BRANCHES.map(function(b){return '<option>'+b+'</option>';}).join('');
+}
+function showPage(page){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.nav-item').forEach(function(n){n.classList.remove('active');});
+  var pg=document.getElementById('page'+page);if(pg)pg.classList.add('active');
+  var nv=document.getElementById('nav'+page);if(nv)nv.classList.add('active');
+  if(page==='Dashboard')renderDashboard();
+  if(page==='Concerns')renderTable();
+  if(page==='Escalations')renderEscalations();
+  if(page==='MyConcerns')renderMyTable();
+  if(page==='Settings')renderSettings();
+}
+
+// DASHBOARD
+function renderDashboard(){
+  var data=currentUser.role==='user'?CONCERNS.filter(function(c){return c.dept===currentUser.dept;}):CONCERNS;
+  var total=data.length;
+  var active=data.filter(function(c){return c.status==='Open'||c.status==='Ongoing';}).length;
+  var resolved=data.filter(function(c){return c.status==='Resolved'||c.status==='Closed';}).length;
+  document.getElementById('statGrid').innerHTML=
+    '<div class="stat-card sc-blue"><div class="sc-label">Total Concerns</div><div class="sc-val">'+total+'</div><span class="sc-badge" style="background:#3b6ef820;color:var(--accent2)">All Time</span></div>'+
+    '<div class="stat-card sc-gold"><div class="sc-label">Active Cases</div><div class="sc-val">'+active+'</div><span class="sc-badge" style="background:#f5c54220;color:var(--gold)">Open + Ongoing</span></div>'+
+    '<div class="stat-card sc-green"><div class="sc-label">Resolved</div><div class="sc-val">'+resolved+'</div><span class="sc-badge badge-resolved">Closed</span></div>';
+  var esc=data.filter(function(c){return c.status!=='Resolved'&&c.status!=='Closed';}).slice(0,3);
+  document.getElementById('escAlerts').innerHTML=esc.length?esc.map(function(c){return '<div class="esc-banner"><span>🔥</span><strong>'+c.id+'</strong> — '+c.summary.substring(0,60)+'... | <em>'+c.dept+'</em></div>';}).join(''):'';
+  renderBarChart('deptBar',data,function(c){return c.dept.replace(' Department','');},DEPARTMENTS.map(function(d){return d.replace(' Department','');}),8,'var(--accent)');
+  var statuses=['Open','Ongoing','Resolved','Closed'];
+  var colors=['var(--accent2)','var(--orange)','var(--green)','var(--text3)'];
+  var scounts=statuses.map(function(s){return data.filter(function(c){return c.status===s;}).length;});
+  var maxS=Math.max.apply(null,scounts.concat([1]));
+  document.getElementById('statusDonut').innerHTML='<div class="bar-chart">'+statuses.map(function(s,i){return '<div class="bar-row"><div class="bar-label"><span style="background:'+colors[i]+';display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;"></span>'+s+'</div><div class="bar-track"><div class="bar-fill" style="width:'+Math.round(scounts[i]/maxS*100)+'%;background:'+colors[i]+'"></div></div><div class="bar-count">'+scounts[i]+'</div></div>';}).join('')+'</div>';
+  renderBarChart('branchBar',data,function(c){return c.branch;},null,7,'var(--gold)');
+}
+function renderBarChart(id,data,keyFn,order,limit,color){
+  var counts={};
+  data.forEach(function(c){var k=keyFn(c);counts[k]=(counts[k]||0)+1;});
+  var sorted=Object.keys(counts).map(function(k){return[k,counts[k]];}).sort(function(a,b){return b[1]-a[1];}).slice(0,limit);
+  var max=sorted.length?sorted[0][1]:1;
+  document.getElementById(id).innerHTML=sorted.map(function(item){return '<div class="bar-row"><div class="bar-label" title="'+item[0]+'">'+item[0]+'</div><div class="bar-track"><div class="bar-fill" style="width:'+Math.round(item[1]/max*100)+'%;background:'+color+'"></div></div><div class="bar-count">'+item[1]+'</div></div>';}).join('');
+}
+
+// ADMIN TABLE
+function renderTable(){
+  var search=(document.getElementById('filterSearch')?document.getElementById('filterSearch').value:'').toLowerCase();
+  var status=document.getElementById('filterStatus')?document.getElementById('filterStatus').value:'';
+  var dept=document.getElementById('filterDeptF')?document.getElementById('filterDeptF').value:'';
+  var branch=document.getElementById('filterBranchF')?document.getElementById('filterBranchF').value:'';
+  var sub=document.getElementById('concernPageSub');if(sub)sub.textContent=CONCERNS.length+' total concerns';
+  var data=CONCERNS.filter(function(c){
+    return(!search||JSON.stringify(c).toLowerCase().indexOf(search)>=0)&&
+           (!status||c.status===status)&&
+           (!dept||c.dept===dept)&&(!branch||c.branch===branch);
+  });
+  var tbody=document.getElementById('concernsTbody');
+  if(!data.length){tbody.innerHTML='<tr class="empty-row"><td colspan="10">No concerns match the filters.</td></tr>';return;}
+  tbody.innerHTML=data.map(function(c){
+    return '<tr><td><span class="ctrl-no">'+c.id+'</span></td><td style="color:var(--text2);font-size:12px;">'+c.date+'</td><td style="font-size:12px;">'+c.branch+'</td>'+
+      '<td><span class="badge" style="background:#8b95bb15;color:var(--text2);">'+c.category+'</span></td>'+
+      '<td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="'+escH(c.summary)+'">'+escH(c.summary.substring(0,50))+(c.summary.length>50?'…':'')+'</td>'+
+      '<td style="font-size:12px;color:var(--text2);">'+c.dept.replace(' Department','')+'</td>'+
+      '<td>'+stsBadge(c.status)+'</td><td style="font-size:12px;color:var(--text2);">'+(c.dateAccomplished||'—')+'</td><td style="font-size:12px;color:var(--text2);">'+c.sod+'</td>'+
+      '<td><div class="action-btns"><button class="btn-sm btn-view" onclick="viewConcern(\''+c.id+'\')">👁'+((c.comments&&c.comments.length)?' '+c.comments.length:'')+'</button>'+
+      '<button class="btn-sm btn-edit" onclick="editConcern(\''+c.id+'\')">✏️</button>'+
+      '<button class="btn-sm btn-del" onclick="delConcern(\''+c.id+'\')">🗑</button></div></td></tr>';
+  }).join('');
+  var eb=document.getElementById('escBadge');if(eb)eb.textContent=getEscCount();
+}
+
+// DEPT TABLE
+function renderMyTable(){
+  var search=(document.getElementById('mySearch')?document.getElementById('mySearch').value:'').toLowerCase();
+  var statusF=document.getElementById('myStatusF')?document.getElementById('myStatusF').value:'';
+  var branchF=document.getElementById('myBranchF')?document.getElementById('myBranchF').value:'';
+  var data=CONCERNS.filter(function(c){return c.dept===currentUser.dept;});
+  if(search)data=data.filter(function(c){return JSON.stringify(c).toLowerCase().indexOf(search)>=0;});
+  if(statusF)data=data.filter(function(c){return c.status===statusF;});
+  if(branchF)data=data.filter(function(c){return c.branch===branchF;});
+  var sub=document.getElementById('myDeptSub');if(sub)sub.textContent=currentUser.dept+' — '+data.length+' concerns';
+  var tbody=document.getElementById('myTbody');
+  if(!data.length){tbody.innerHTML='<tr class="empty-row"><td colspan="7">No concerns for your department.</td></tr>';return;}
+  tbody.innerHTML=data.map(function(c){
+    return '<tr><td><span class="ctrl-no">'+c.id+'</span></td><td style="font-size:12px;color:var(--text2);">'+c.date+'</td><td style="font-size:12px;">'+c.branch+'</td>'+
+      '<td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="'+escH(c.summary)+'">'+escH(c.summary.substring(0,45))+(c.summary.length>45?'…':'')+'</td>'+
+      '<td>'+stsBadge(c.status)+'</td><td style="font-size:12px;color:var(--text2);">'+(c.dateAccomplished||'—')+'</td>'+
+      '<td><div class="action-btns"><button class="btn-sm btn-view" onclick="viewConcern(\''+c.id+'\')">👁'+((c.comments&&c.comments.length)?' '+c.comments.length:'')+'</button>'+
+      '<button class="btn-sm btn-update" onclick="openDeptUpdate(\''+c.id+'\')">📝 Update</button></div></td></tr>';
+  }).join('');
+}
+
+// DEPT UPDATE
+function openDeptUpdate(id){
+  var c=CONCERNS.filter(function(x){return x.id===id;})[0];if(!c)return;
+  document.getElementById('deptUpdateBody').innerHTML=
+    '<div style="margin-bottom:14px;"><div style="font-family:Space Grotesk,sans-serif;font-size:13px;color:var(--accent2);font-weight:700;margin-bottom:5px;">'+c.id+'</div>'+
+    '<div style="font-size:14px;line-height:1.6;color:var(--text);margin-bottom:4px;">'+escH(c.summary)+'</div>'+
+    '<div style="font-size:12px;color:var(--text2);">Branch: <strong>'+c.branch+'</strong> | Category: <strong>'+c.category+'</strong> | Date: <strong>'+c.date+'</strong></div></div>'+
+    '<hr class="divider">'+
+    '<div class="form-field" style="margin-bottom:12px;"><label>Update Status</label>'+
+    '<select id="deptNewStatus" class="filter-input" style="width:100%;">'+
+    '<option'+(c.status==='Open'?' selected':'')+'>Open</option>'+
+    '<option'+(c.status==='Ongoing'?' selected':'')+'>Ongoing</option>'+
+    '<option'+(c.status==='Resolved'?' selected':'')+'>Resolved</option>'+
+    '<option'+(c.status==='Closed'?' selected':'')+'>Closed</option></select></div>'+
+    '<div class="form-field" style="margin-bottom:12px;"><label>Date Accomplished</label>'+
+    '<input type="date" id="deptNewDateAccomplished" class="filter-input" style="width:100%;" value="'+(c.dateAccomplished||'')+'" onchange="onDeptDateAccomplishedChange()"></div>'+
+    '<div class="form-field" style="margin-bottom:12px;"><label>Attended By</label>'+
+    '<input type="text" id="deptNewAttendedBy" class="filter-input" style="width:100%;" value="'+escH(c.attendedBy||'')+'" placeholder="Name of person who attended the concern"></div>'+
+    '<div class="form-field" style="margin-bottom:12px;"><label>Action Taken / Remarks</label>'+
+    '<textarea id="deptNewRemarks" rows="3" style="width:100%;background:var(--bg3);border:1.5px solid var(--border);border-radius:9px;padding:10px 12px;color:var(--text);font-size:14px;font-family:DM Sans,sans-serif;outline:none;resize:vertical;" placeholder="Describe action taken...">'+escH(c.remarks||'')+'</textarea></div>'+
+    (c.remarks?'<div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:12px;"><div style="font-size:11px;color:var(--text3);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px;">Previous Remarks</div><div style="font-size:13px;color:var(--text2);">'+escH(c.remarks)+'</div></div>':'')+
+    '<div style="display:flex;gap:10px;justify-content:flex-end;"><button class="btn-sec" onclick="closeModal(\'deptUpdateModal\')">Cancel</button><button class="btn-save" onclick="saveDeptUpdate(\''+id+'\')">📨 Submit Update</button></div>';
+  openModal('deptUpdateModal');
+}
+function onDeptDateAccomplishedChange(){
+  var da=document.getElementById('deptNewDateAccomplished').value;
+  if(da)document.getElementById('deptNewStatus').value='Resolved';
+}
+function saveDeptUpdate(id){
+  var idx=-1;for(var i=0;i<CONCERNS.length;i++){if(CONCERNS[i].id===id){idx=i;break;}}
+  if(idx<0)return;
+  var da=document.getElementById('deptNewDateAccomplished').value;
+  var ns=da?'Resolved':document.getElementById('deptNewStatus').value;
+  var nr=document.getElementById('deptNewRemarks').value.trim();
+  var ab=document.getElementById('deptNewAttendedBy').value.trim();
+  CONCERNS[idx].status=ns;CONCERNS[idx].remarks=nr;CONCERNS[idx].attendedBy=ab;CONCERNS[idx].dateAccomplished=da;
+  saveData();closeModal('deptUpdateModal');renderMyTable();showToast('Status updated!');
+}
+
+// ESCALATIONS
+function renderEscalations(){
+  var data=CONCERNS.filter(function(c){return c.status!=='Resolved'&&c.status!=='Closed';});
+  var tbody=document.getElementById('escTbody');
+  if(!data.length){tbody.innerHTML='<tr class="empty-row"><td colspan="8">No active escalations.</td></tr>';return;}
+  tbody.innerHTML=data.map(function(c){
+    return '<tr><td><span class="ctrl-no">'+c.id+'</span></td><td style="font-size:12px;color:var(--text2);">'+c.date+'</td><td style="font-size:12px;">'+c.branch+'</td>'+
+      '<td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="'+escH(c.summary)+'">'+escH(c.summary.substring(0,50))+'…</td>'+
+      '<td style="font-size:12px;color:var(--text2);">'+c.dept.replace(' Department','')+'</td>'+
+      '<td>'+stsBadge(c.status)+'</td>'+
+      '<td><span class="badge badge-high">🔥 Escalate to Mgmt</span></td>'+
+      '<td><div class="action-btns"><button class="btn-sm btn-view" onclick="viewConcern(\''+c.id+'\')">👁'+((c.comments&&c.comments.length)?' '+c.comments.length:'')+'</button>'+
+      '<button class="btn-sm btn-edit" onclick="editConcern(\''+c.id+'\')">✏️</button></div></td></tr>';
+  }).join('');
+}
+
+// ADD/EDIT MODAL
+function openAddModal(){
+  editingId=null;
+  document.getElementById('modalTitle').textContent='＋ Log New Concern';
+  document.getElementById('fDate').value=new Date().toISOString().split('T')[0];
+  document.getElementById('fSummary').value='';
+  document.getElementById('fRep').value='';
+  document.getElementById('fRemarks').value='';
+  document.getElementById('fAttendedBy').value='';
+  document.getElementById('fDateAccomplished').value='';
+  document.getElementById('fStatus').value='Open';
+  document.getElementById('fCategory').value='Other';
+  var isAdmin=currentUser.role==='admin';
+  document.getElementById('fSODWrap').style.display=isAdmin?'':'none';
+  document.getElementById('fRepWrap').style.display=isAdmin?'':'none';
+  document.getElementById('fStatusWrap').style.display=isAdmin?'':'none';
+  document.getElementById('fDeptOwnerWrap').style.display=isAdmin?'':'none';
+  openModal('concernModal');
+}
+function editConcern(id){
+  editingId=id;
+  var c=CONCERNS.filter(function(x){return x.id===id;})[0];if(!c)return;
+  document.getElementById('modalTitle').textContent='✏️ Edit — '+id;
+  document.getElementById('fBranch').value=c.branch;
+  document.getElementById('fCategory').value=c.category;
+  document.getElementById('fDeptOwner').value=c.dept;
+  document.getElementById('fSOD').value=c.sod;
+  document.getElementById('fStatus').value=c.status;
+  document.getElementById('fSummary').value=c.summary;
+  document.getElementById('fRep').value=c.rep||'';
+  document.getElementById('fDate').value=c.date;
+  document.getElementById('fDateAccomplished').value=c.dateAccomplished||'';
+  document.getElementById('fAttendedBy').value=c.attendedBy||'';
+  document.getElementById('fRemarks').value=c.remarks||'';
+  document.getElementById('fSODWrap').style.display='';
+  document.getElementById('fRepWrap').style.display='';
+  document.getElementById('fStatusWrap').style.display='';
+  document.getElementById('fDeptOwnerWrap').style.display='';
+  openModal('concernModal');
+}
+function onDateAccomplishedChange(){
+  var da=document.getElementById('fDateAccomplished').value;
+  if(da)document.getElementById('fStatus').value='Resolved';
+}
+function saveConcern(){
+  var summary=document.getElementById('fSummary').value.trim();
+  var branch=document.getElementById('fBranch').value;
+  if(!summary){showToast('Please enter a concern summary.',true);return;}
+  var dateAccomplished=document.getElementById('fDateAccomplished').value;
+  var status=dateAccomplished?'Resolved':document.getElementById('fStatus').value;
+  if(editingId){
+    var idx=-1;for(var i=0;i<CONCERNS.length;i++){if(CONCERNS[i].id===editingId){idx=i;break;}}
+    if(idx>-1){
+      CONCERNS[idx].branch=branch;CONCERNS[idx].category=document.getElementById('fCategory').value;
+      CONCERNS[idx].dept=currentUser.role==='admin'?document.getElementById('fDeptOwner').value:currentUser.dept;
+      CONCERNS[idx].sod=currentUser.role==='admin'?document.getElementById('fSOD').value:CONCERNS[idx].sod;
+      CONCERNS[idx].status=status;CONCERNS[idx].summary=summary;
+      CONCERNS[idx].rep=document.getElementById('fRep').value||CONCERNS[idx].rep;
+      CONCERNS[idx].date=document.getElementById('fDate').value;
+      CONCERNS[idx].dateAccomplished=dateAccomplished;
+      CONCERNS[idx].attendedBy=document.getElementById('fAttendedBy').value;
+      CONCERNS[idx].remarks=document.getElementById('fRemarks').value;
+    }
+    showToast('Concern updated!');
+  }else{
+    var year=new Date().getFullYear();
+    var maxId=0;CONCERNS.forEach(function(c){var n=parseInt(c.id.split('-')[2]||0);if(n>maxId)maxId=n;});
+    var newId='CDC-'+year+'-'+String(maxId+1).padStart(4,'0');
+    CONCERNS.unshift({id:newId,date:document.getElementById('fDate').value,branch:branch,
+      category:document.getElementById('fCategory').value,
+      dept:currentUser.role==='admin'?document.getElementById('fDeptOwner').value:currentUser.dept,
+      sod:currentUser.role==='admin'?document.getElementById('fSOD').value:'Unassigned',
+      status:status,summary:summary,rep:document.getElementById('fRep').value||'—',
+      dateAccomplished:dateAccomplished||'',
+      attendedBy:document.getElementById('fAttendedBy').value||'',
+      remarks:document.getElementById('fRemarks').value||'',comments:[]});
+    showToast('Concern logged!');
+  }
+  saveData();closeModal('concernModal');
+  if(currentUser.role==='admin')renderTable();else renderMyTable();
+  var eb=document.getElementById('escBadge');if(eb)eb.textContent=getEscCount();
+}
+async function delConcern(id){
+  if(!confirm('Delete '+id+'? This cannot be undone.'))return;
+  CONCERNS=CONCERNS.filter(function(c){return c.id!==id;});
+  renderTable();
+  if(supabaseClient){try{await supabaseClient.from('concerns').delete().eq('id',id);}catch(e){console.error(e);}}
+  showToast('Concern deleted.');
+}
+
+// VIEW DETAIL
+function viewConcern(id){
+  viewingId=id;
+  var c=CONCERNS.filter(function(x){return x.id===id;})[0];if(!c)return;
+  if(!c.comments)c.comments=[];
+  document.getElementById('detailTitle').textContent='📋 '+c.id;
+  document.getElementById('detailBody').innerHTML=
+    '<div class="detail-grid">'+
+    '<div class="detail-item"><div class="di-label">Control No.</div><div class="di-val" style="color:var(--accent2);font-weight:700;">'+c.id+'</div></div>'+
+    '<div class="detail-item"><div class="di-label">Date Received</div><div class="di-val">'+c.date+'</div></div>'+
+    '<div class="detail-item"><div class="di-label">Branch</div><div class="di-val">'+c.branch+'</div></div>'+
+    '<div class="detail-item"><div class="di-label">Category</div><div class="di-val">'+c.category+'</div></div>'+
+    '<div class="detail-item"><div class="di-label">Status</div><div class="di-val">'+stsBadge(c.status)+'</div></div>'+
+    '<div class="detail-item"><div class="di-label">Date Accomplished</div><div class="di-val">'+(c.dateAccomplished||'—')+'</div></div>'+
+    '<div class="detail-item full"><div class="di-label">Concern Summary</div><div class="di-val" style="line-height:1.6">'+escH(c.summary)+'</div></div>'+
+    (c.remarks?'<div class="detail-item full"><div class="di-label">Action Taken / Remarks</div><div class="di-val" style="line-height:1.6;color:var(--gold)">'+escH(c.remarks)+'</div></div>':'')+
+    (c.attendedBy?'<div class="detail-item"><div class="di-label">Attended By</div><div class="di-val">'+escH(c.attendedBy)+'</div></div>':'')+
+    '<hr class="divider full">'+
+    '<div class="detail-item"><div class="di-label">Department</div><div class="di-val">'+c.dept+'</div></div>'+
+    '<div class="detail-item"><div class="di-label">Rep</div><div class="di-val">'+(c.rep||'—')+'</div></div>'+
+    '<div class="detail-item"><div class="di-label">SOD Personnel</div><div class="di-val">'+c.sod+'</div></div>'+
+    '</div>'+
+    '<hr class="divider">'+
+    '<div class="comment-section">'+
+    '<div class="comment-section-title">💬 Discussion <span class="comment-count-pill" id="commentCountPill">'+c.comments.length+'</span></div>'+
+    '<div class="comment-thread" id="commentThread">'+renderCommentThreadHTML(c.comments)+'</div>'+
+    '<div class="comment-input-row">'+
+    '<textarea id="newCommentText" placeholder="Write a message to '+(currentUser.role==='admin'?'the department':'the SOD team')+'..." rows="1" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();addComment(\''+id+'\');}"></textarea>'+
+    '<button class="btn-comment-send" onclick="addComment(\''+id+'\')">Send</button>'+
+    '</div></div>';
+  openModal('detailModal');
+  var thread=document.getElementById('commentThread');if(thread)thread.scrollTop=thread.scrollHeight;
+}
+function renderCommentThreadHTML(comments){
+  if(!comments||!comments.length)return '<div class="comment-empty">No messages yet. Start the conversation below.</div>';
+  return comments.map(function(m){
+    var cls=m.role==='admin'?'from-admin':'from-user';
+    return '<div class="comment-bubble '+cls+'"><div class="comment-meta"><span>'+escH(m.author)+(m.role==='admin'?' (SOD)':' ('+escH(m.dept||'Dept')+')')+'</span><span class="cm-time">'+escH(m.timestamp)+'</span></div><div class="comment-text">'+escH(m.text)+'</div></div>';
+  }).join('');
+}
+function addComment(id){
+  var ta=document.getElementById('newCommentText');
+  var text=ta?ta.value.trim():'';
+  if(!text){showToast('Please write a message first.',true);return;}
+  var idx=-1;for(var i=0;i<CONCERNS.length;i++){if(CONCERNS[i].id===id){idx=i;break;}}
+  if(idx<0)return;
+  if(!CONCERNS[idx].comments)CONCERNS[idx].comments=[];
+  CONCERNS[idx].comments.push({
+    author:currentUser.name,
+    role:currentUser.role,
+    dept:currentUser.role==='user'?currentUser.dept:null,
+    text:text,
+    timestamp:new Date().toLocaleString('en-PH',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})
+  });
+  saveData();
+  viewConcern(id);
+}
+
+// SETTINGS
+// Account list now comes from the `profiles` table (readable by admins only,
+// via RLS) instead of a local plaintext array.
+async function renderSettings(){
+  if(!supabaseClient){showToast('Not connected to the database.',true);return;}
+  try{
+    var res=await supabaseClient.from('profiles').select('*').order('name');
+    if(res.error)throw res.error;
+    ACCOUNTS.admins=res.data.filter(function(a){return a.role==='admin';});
+    ACCOUNTS.users=res.data.filter(function(a){return a.role==='user';});
+  }catch(e){console.error(e);showToast('Could not load accounts: '+extractErrMsg(e),true);return;}
+  document.getElementById('adminUserList').innerHTML=ACCOUNTS.admins.map(function(a){
+    return '<div class="user-row"><div class="user-avatar">'+a.name[0]+'</div><div class="user-info"><div class="ui-name">'+a.name+'</div><div class="ui-role">@'+a.username+' · <span class="badge badge-admin">Admin / SOD</span></div></div><button class="btn-sm btn-del" onclick="removeAccount(\''+a.id+'\',\''+a.username+'\')">🗑</button></div>';
+  }).join('');
+  document.getElementById('deptUserList').innerHTML=ACCOUNTS.users.map(function(u){
+    return '<div class="user-row"><div class="user-avatar" style="background:linear-gradient(135deg,var(--green),#166534)">'+u.name[0]+'</div><div class="user-info"><div class="ui-name">'+u.name+'</div><div class="ui-role">@'+u.username+' · <span class="badge badge-user">User</span> · '+u.dept+'</div></div><button class="btn-sm btn-del" onclick="removeAccount(\''+u.id+'\',\''+u.username+'\')">🗑</button></div>';
+  }).join('');
+}
+function openNewAdminModal(){newUserMode='admin';document.getElementById('userModalTitle').textContent='🛡 Add Admin Account';document.getElementById('nuDeptWrap').style.display='none';['nuName','nuUser','nuPass'].forEach(function(id){document.getElementById(id).value='';});openModal('userModal');}
+function openNewUserModal(){newUserMode='user';document.getElementById('userModalTitle').textContent='👤 Add Department User';document.getElementById('nuDeptWrap').style.display='';['nuName','nuUser','nuPass'].forEach(function(id){document.getElementById(id).value='';});openModal('userModal');}
+
+// Creates the new person's real Supabase Auth account. Uses a throwaway,
+// non-persistent client so this never touches or replaces the admin's own
+// signed-in session in this browser tab.
+async function saveNewUser(){
+  var name=document.getElementById('nuName').value.trim();
+  var username=document.getElementById('nuUser').value.trim().toLowerCase();
+  var password=document.getElementById('nuPass').value.trim();
+  var dept=newUserMode==='user'?document.getElementById('nuDept').value:null;
+  if(!name||!username||!password){showToast('Please fill all fields.',true);return;}
+  if(password.length<6){showToast('Password must be at least 6 characters.',true);return;}
+  if(!supabaseClient){showToast('Not connected to the database.',true);return;}
+  try{
+    var tempClient=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{storageKey:'sb-temp-create-'+Date.now(),persistSession:false,autoRefreshToken:false}});
+    var res=await tempClient.auth.signUp({
+      email:usernameToEmail(username),
+      password:password,
+      options:{data:{name:name,username:username,role:newUserMode,dept:dept}}
+    });
+    if(res.error)throw res.error;
+    await tempClient.auth.signOut();
+  }catch(e){showToast('Could not create account: '+extractErrMsg(e),true);return;}
+  closeModal('userModal');
+  showToast('Account created!');
+  renderSettings();
+}
+
+// Removing an account here revokes its access (deletes its profile row, so
+// RLS policies no longer match it for anything) and is enough day-to-day.
+// To fully delete the login itself, remove the user in the Supabase
+// Dashboard under Authentication > Users.
+async function removeAccount(profileId,username){
+  if(username===currentUser.username){showToast('Cannot delete your own account!',true);return;}
+  if(!confirm('Remove @'+username+'? This revokes their access immediately. To fully delete their login, also remove them in the Supabase Dashboard under Authentication.'))return;
+  if(supabaseClient){
+    try{
+      var res=await supabaseClient.from('profiles').delete().eq('id',profileId);
+      if(res.error)throw res.error;
+    }catch(e){showToast('Could not remove account: '+extractErrMsg(e),true);return;}
+  }
+  showToast('Account access revoked.');
+  renderSettings();
+}
+
+// IMPORT/EXPORT
+function openIEModal(){populateSelects();updateExpPreview();openModal('ieModal');}
+function setPeriod(p,btn){
+  exportPeriod=p;
+  document.querySelectorAll('.period-btn').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  document.getElementById('periodAll').style.display=p==='all'?'block':'none';
+  document.getElementById('periodMonth').style.display=p==='month'?'block':'none';
+  document.getElementById('periodCustom').style.display=p==='custom'?'block':'none';
+  updateExpPreview();
+}
+function getExpData(){
+  var dept=document.getElementById('expDeptF')?document.getElementById('expDeptF').value:'';
+  var branch=document.getElementById('expBranchF')?document.getElementById('expBranchF').value:'';
+  var data=CONCERNS.slice();
+  if(exportPeriod==='month'){
+    var yr=document.getElementById('expYear')?document.getElementById('expYear').value:'2026';
+    var mo=document.getElementById('expMonth')?document.getElementById('expMonth').value:'01';
+    data=data.filter(function(c){return c.date&&c.date.indexOf(yr+'-'+mo)===0;});
+  }else if(exportPeriod==='custom'){
+    var s=document.getElementById('expStart')?document.getElementById('expStart').value:'';
+    var e=document.getElementById('expEnd')?document.getElementById('expEnd').value:'';
+    if(s)data=data.filter(function(c){return c.date>=s;});
+    if(e)data=data.filter(function(c){return c.date<=e;});
+  }
+  if(dept)data=data.filter(function(c){return c.dept===dept;});
+  if(branch)data=data.filter(function(c){return c.branch===branch;});
+  return data;
+}
+function updateExpPreview(){var d=getExpData();var p=document.getElementById('expPreview');if(p)p.textContent=d.length+' record'+(d.length!==1?'s':'')+' will be exported';}
+document.addEventListener('change',function(e){var ids=['expDeptF','expBranchF','expYear','expMonth','expStart','expEnd'];if(ids.indexOf(e.target.id)>=0)updateExpPreview();});
+document.addEventListener('input',function(e){var ids=['expStart','expEnd'];if(ids.indexOf(e.target.id)>=0)updateExpPreview();});
+function doExport(){
+  var data=getExpData();
+  if(!data.length){showToast('No records match the filters.',true);return;}
+  var hdr=['Control No','Date','Branch','Category','Summary','Department','Rep','SOD','Status','Date Accomplished','Attended By','Remarks'];
+  var rows=data.map(function(c){return[c.id,c.date,c.branch,c.category,'"'+(c.summary||'').replace(/"/g,'""')+'"',c.dept,c.rep||'',c.sod,c.status,c.dateAccomplished||'','"'+(c.attendedBy||'').replace(/"/g,'""')+'"','"'+(c.remarks||'').replace(/"/g,'""')+'"'].join(',');});
+  var csv=[hdr.join(',')].concat(rows).join('\n');
+  var blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');a.href=url;
+  var fname='BANGS_CDC_Report';
+  if(exportPeriod==='month')fname+='_'+(document.getElementById('expYear')?document.getElementById('expYear').value:'')+'_'+(document.getElementById('expMonth')?document.getElementById('expMonth').value:'');
+  else if(exportPeriod==='custom'){var s=document.getElementById('expStart')?document.getElementById('expStart').value:'';var e=document.getElementById('expEnd')?document.getElementById('expEnd').value:'';if(s)fname+='_from_'+s;if(e)fname+='_to_'+e;}
+  a.download=fname+'.csv';document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+  showToast('Exported '+data.length+' records!');
+}
+function handleImport(event){
+  var file=event.target.files[0];if(!file)return;
+  var reader=new FileReader();
+  reader.onload=function(e){
+    var text=e.target.result;
+    var lines=text.split('\n').filter(function(l){return l.trim();});
+    if(lines.length<2){showImportResult('File is empty or invalid.',true);return;}
+    var header=lines[0].split(',').map(function(h){return h.trim().toLowerCase().replace(/[^a-z]/g,'');});
+    var added=0,skipped=0;
+    var existingIds={};CONCERNS.forEach(function(c){existingIds[c.id]=true;});
+    var year=new Date().getFullYear();
+    for(var i=1;i<lines.length;i++){
+      try{
+        var vals=parseCSV(lines[i]);if(vals.length<4)continue;
+        var row={};header.forEach(function(h,idx){row[h]=vals[idx]||'';});
+        var id=row['controlno']||row['id']||('CDC-'+year+'-IMP'+String(i).padStart(4,'0'));
+        if(existingIds[id]){skipped++;continue;}
+        var da=row['dateaccomplished']||'';
+        var ns=da?'Resolved':(row['status']||'Open');
+        CONCERNS.push({id:id,date:row['date']||new Date().toISOString().split('T')[0],branch:row['branch']||'—',
+          category:row['category']||'Other',summary:row['summary']||'Imported concern',
+          dept:row['department']||row['dept']||'Operations Department',rep:row['rep']||'—',
+          sod:row['sod']||'Unassigned',status:ns,
+          dateAccomplished:da,attendedBy:row['attendedby']||'',remarks:row['remarks']||''});
+        existingIds[id]=true;added++;
+      }catch(err){}
+    }
+    saveData();
+    showImportResult('Import done: '+added+' added, '+skipped+' skipped (duplicates).',false);
+    showToast('Imported '+added+' records!');
+    if(currentUser.role==='admin')renderTable();else renderMyTable();
+    event.target.value='';
+  };
+  reader.readAsText(file);
+}
+function parseCSV(line){
+  var result=[],cur='',inQ=false;
+  for(var i=0;i<line.length;i++){if(line[i]==='"'){inQ=!inQ;}else if(line[i]===','&&!inQ){result.push(cur.trim());cur='';}else{cur+=line[i];}}
+  result.push(cur.trim());return result;
+}
+function showImportResult(msg,isErr){
+  var el=document.getElementById('importResult');
+  el.innerHTML='<div style="padding:10px 12px;border-radius:8px;font-size:13px;background:'+(isErr?'#ef444415':'#22c55e15')+';color:'+(isErr?'var(--red)':'var(--green)')+';border:1px solid '+(isErr?'#ef444440':'#22c55e40')+';">'+msg+'</div>';
+}
+
+// HELPERS
+function stsBadge(s){var cls=s==='Open'?'badge-open':s==='Ongoing'?'badge-ongoing':s==='Resolved'?'badge-resolved':'badge-closed';return'<span class="badge '+cls+'">'+s+'</span>';}
+function escH(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.modal-overlay').forEach(function(o){o.addEventListener('click',function(e){if(e.target===o)o.classList.remove('open');});});
+var toastTimer;
+function showToast(msg,isErr){
+  var t=document.getElementById('toast');t.textContent=msg;t.className='show'+(isErr?' err':'');
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.className='';},3200);
+}
+</script>
+</body>
+</html>
